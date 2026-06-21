@@ -36,73 +36,62 @@ public class AddContactPage extends LoadablePage {
 
     private void scrollToElement(WebElement element) {
         ((JavascriptExecutor) driver).executeScript("arguments[0].scrollIntoView(true);", element);
-        try {
-            Thread.sleep(300);
-        } catch (InterruptedException e) {
-            e.printStackTrace();
-        }
     }
 
-    public AddContactPage withFirstName(String firstName) throws InterruptedException {
+    public AddContactPage withFirstName(String firstName) {
         if (firstName != null && !firstName.isEmpty()) {
             WebElement firstNameField = driver.findElement(By.name("first_name"));
             scrollToElement(firstNameField);
             firstNameField.clear();
             firstNameField.sendKeys(firstName);
             System.out.println("First Name заполнен: " + firstName);
-            Thread.sleep(300);
         }
         return this;
     }
 
-    public AddContactPage withLastName(String lastName) throws InterruptedException {
+    public AddContactPage withLastName(String lastName) {
         if (lastName != null && !lastName.isEmpty()) {
             WebElement lastNameField = driver.findElement(By.name("last_name"));
             scrollToElement(lastNameField);
             lastNameField.clear();
             lastNameField.sendKeys(lastName);
             System.out.println("Last Name заполнен: " + lastName);
-            Thread.sleep(300);
         }
         return this;
     }
 
-    public AddContactPage withAccountName(String accountName) throws InterruptedException {
+    public AddContactPage withAccountName(String accountName) {
         if (accountName != null && !accountName.isEmpty()) {
             WebElement accountField = driver.findElement(By.name("account_name"));
             scrollToElement(accountField);
             accountField.clear();
             accountField.sendKeys(accountName);
-            Thread.sleep(1500);
             accountField.sendKeys(Keys.ENTER);
             System.out.println("Аккаунт выбран: " + accountName);
-            Thread.sleep(500);
         }
         return this;
     }
 
-    public AddContactPage withPhone(String phone) throws InterruptedException {
+    public AddContactPage withPhone(String phone) {
         if (phone != null && !phone.isEmpty()) {
             WebElement phoneField = driver.findElement(By.name("phone_work"));
             scrollToElement(phoneField);
             phoneField.clear();
             phoneField.sendKeys(phone);
             System.out.println("Phone заполнен: " + phone);
-            Thread.sleep(300);
         }
         return this;
     }
 
-    public AddContactPage withEmail(String email) throws InterruptedException {
+    public AddContactPage withEmail(String email) {
         if (email != null && !email.isEmpty()) {
             new Input(driver, "Email Address").write(email);
             System.out.println("Email заполнен: " + email);
-            Thread.sleep(300);
         }
         return this;
     }
 
-    public AddContactPage fillContact(Contact contact) throws InterruptedException {
+    public AddContactPage fillContact(Contact contact) {
         return withFirstName(contact.getFirstName())
                 .withLastName(contact.getLastName())
                 .withAccountName(contact.getAccountName())
@@ -116,11 +105,7 @@ public class AddContactPage extends LoadablePage {
         ((JavascriptExecutor) driver).executeScript("arguments[0].click();", saveButton);
         System.out.println("Кнопка Save нажата");
 
-        try {
-            Thread.sleep(5000);
-        } catch (InterruptedException e) {
-            e.printStackTrace();
-        }
+        wait.until(ExpectedConditions.urlContains("DetailView"));
 
         ContactDetailPage detailPage = new ContactDetailPage(driver);
         detailPage.get();

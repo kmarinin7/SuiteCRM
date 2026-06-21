@@ -21,8 +21,4 @@ public abstract class LoadablePage {
         load();
         isLoaded();
     }
-
-    protected void sleep(long millis) throws InterruptedException {
-        Thread.sleep(millis);
-    }
 }

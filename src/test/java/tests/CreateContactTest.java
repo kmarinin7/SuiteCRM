@@ -1,6 +1,8 @@
 package tests;
 
 import io.qameta.allure.*;
+import org.openqa.selenium.support.ui.ExpectedConditions;
+import org.openqa.selenium.support.ui.WebDriverWait;
 import org.testng.annotations.Test;
 import org.testng.asserts.SoftAssert;
 import pages.MainPage;
@@ -9,6 +11,7 @@ import pages.AddContactPage;
 import pages.ContactDetailPage;
 import dto.Account;
 import dto.Contact;
+import java.time.Duration;
 
 @Feature("Contact Management")
 public class CreateContactTest extends BaseTest {
@@ -17,9 +20,10 @@ public class CreateContactTest extends BaseTest {
     @Description("Тест создаёт аккаунт, затем контакт, привязанный к этому аккаунту")
     @Severity(SeverityLevel.CRITICAL)
     @Issue("CONTACT-001")
-
-    public void userCanCreateNewContact() throws InterruptedException {
+    public void userCanCreateNewContact() {
         SoftAssert softAssert = new SoftAssert();
+
+        WebDriverWait wait = new WebDriverWait(driver, Duration.ofSeconds(10));
 
         Allure.step("Логин в систему");
         MainPage mainPage = loginPage.login(USERNAME, PASSWORD);
@@ -42,7 +46,7 @@ public class CreateContactTest extends BaseTest {
 
         Allure.step("Возврат на главную страницу");
         driver.get("https://demo.suiteondemand.com/index.php?module=Home&action=index");
-        Thread.sleep(3000);
+        wait.until(ExpectedConditions.urlContains("module=Home"));
 
         String uniqueContactFirstName = "Автотест";
         String uniqueContactLastName = "Контакт " + System.currentTimeMillis();
@@ -58,13 +62,13 @@ public class CreateContactTest extends BaseTest {
         Allure.step("Создание контакта: " + uniqueContactFirstName + " " + uniqueContactLastName);
         AddContactPage addContactPage = new AddContactPage(driver);
         addContactPage.open();
-        Thread.sleep(1000);
+        wait.until(ExpectedConditions.urlContains("EditView"));
 
         addContactPage.fillContact(testContact);
         ContactDetailPage contactDetailPage = addContactPage.save();
 
         Allure.step("Проверка, что контакт создан");
-        Thread.sleep(2000);
+        wait.until(ExpectedConditions.urlContains("Contacts"));
         boolean isContactCreated = contactDetailPage.isContactNameCorrect(
                 uniqueContactFirstName,
                 uniqueContactLastName

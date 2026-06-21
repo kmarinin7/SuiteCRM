@@ -6,6 +6,8 @@ import org.openqa.selenium.support.ui.ExpectedConditions;
 
 public class TaskDetailPage extends LoadablePage {
 
+    private static final By TITLE_LOCATOR = By.xpath("//span[@id='name']");
+
     public TaskDetailPage(WebDriver driver) {
         super(driver);
     }
@@ -13,10 +15,7 @@ public class TaskDetailPage extends LoadablePage {
     @Override
     protected void isLoaded() throws Error {
         try {
-            wait.until(ExpectedConditions.or(
-                    ExpectedConditions.urlContains("DetailView"),
-                    ExpectedConditions.urlContains("module=Tasks&action=DetailView")
-            ));
+            wait.until(ExpectedConditions.visibilityOfElementLocated(TITLE_LOCATOR));
         } catch (Exception e) {
             throw new Error("Task detail page did not load correctly", e);
         }
@@ -52,5 +51,8 @@ public class TaskDetailPage extends LoadablePage {
 
     public String getCurrentUrl() {
         return driver.getCurrentUrl();
+    }
+
+    public void waitForPageLoaded() {
     }
 }

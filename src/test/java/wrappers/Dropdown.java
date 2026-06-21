@@ -27,18 +27,19 @@ public class Dropdown {
             ));
 
             ((JavascriptExecutor) driver).executeScript("arguments[0].scrollIntoView(true);", selectElement);
-            Thread.sleep(300);
+            wait.until(ExpectedConditions.elementToBeClickable(selectElement));
 
             ((JavascriptExecutor) driver).executeScript("arguments[0].click();", selectElement);
-            Thread.sleep(300);
+            wait.until(ExpectedConditions.presenceOfElementLocated(
+                    By.xpath(String.format(selectPattern + "//option[contains(text(), '%s')]", label, option))
+            ));
 
             WebElement optionElement = driver.findElement(By.xpath(
                     String.format(selectPattern + "//option[contains(text(), '%s')]", label, option)
             ));
             ((JavascriptExecutor) driver).executeScript("arguments[0].scrollIntoView(true);", optionElement);
-            Thread.sleep(300);
+            wait.until(ExpectedConditions.elementToBeClickable(optionElement));
             ((JavascriptExecutor) driver).executeScript("arguments[0].click();", optionElement);
-            Thread.sleep(300);
 
             System.out.println("Выбрана опция: " + option);
         } catch (Exception e) {

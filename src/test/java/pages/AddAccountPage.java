@@ -29,39 +29,35 @@ public class AddAccountPage extends LoadablePage {
         driver.get("https://demo.suiteondemand.com/index.php?module=Accounts&action=EditView&return_module=Accounts&return_action=DetailView");
     }
 
-    public AddAccountPage withName(String name) throws InterruptedException {
+    public AddAccountPage withName(String name) {
         if (name != null && !name.isEmpty()) {
             new Input(driver, "Name").write(name);
-            Thread.sleep(300);
         }
         return this;
     }
 
-    public AddAccountPage withPhone(String phone) throws InterruptedException {
+    public AddAccountPage withPhone(String phone) {
         if (phone != null && !phone.isEmpty()) {
             new Input(driver, "Office Phone").write(phone);
-            Thread.sleep(300);
         }
         return this;
     }
 
-    public AddAccountPage withWebsite(String website) throws InterruptedException {
+    public AddAccountPage withWebsite(String website) {
         if (website != null && !website.isEmpty()) {
             new Input(driver, "Website").write(website);
-            Thread.sleep(300);
         }
         return this;
     }
 
-    public AddAccountPage withType(String type) throws InterruptedException {
+    public AddAccountPage withType(String type) {
         if (type != null && !type.isEmpty()) {
             new Dropdown(driver, "Type").select(type);
-            Thread.sleep(300);
         }
         return this;
     }
 
-    public AccountDetailPage createAccount(Account account) throws InterruptedException {
+    public AccountDetailPage createAccount(Account account) {
         return withName(account.getName())
                 .withPhone(account.getPhone())
                 .withWebsite(account.getWebsite())

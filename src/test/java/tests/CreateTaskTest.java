@@ -1,11 +1,15 @@
 package tests;
 
 import io.qameta.allure.*;
+import org.openqa.selenium.support.ui.ExpectedConditions;
+import org.openqa.selenium.support.ui.WebDriverWait;
 import org.testng.annotations.Test;
 import org.testng.asserts.SoftAssert;
 import pages.MainPage;
 import pages.TaskDetailPage;
 import dto.Task;
+
+import java.time.Duration;
 
 @Feature("Task Management")
 public class CreateTaskTest extends BaseTest {
@@ -14,13 +18,13 @@ public class CreateTaskTest extends BaseTest {
     @Description("Тест создаёт новую задачу с заполнением всех полей")
     @Severity(SeverityLevel.NORMAL)
     @Issue("TASK-001")
-
-    public void userCanCreateNewTask() throws InterruptedException {
+    public void userCanCreateNewTask() {
         SoftAssert softAssert = new SoftAssert();
+        WebDriverWait wait = new WebDriverWait(driver, Duration.ofSeconds(10));
 
         Allure.step("Логин в систему");
         MainPage mainPage = loginPage.login(USERNAME, PASSWORD);
-        Thread.sleep(2000);
+        wait.until(ExpectedConditions.urlContains("Home"));
 
         String uniqueSubject = "Автотест Задача " + System.currentTimeMillis();
         String contactName = "Roberto Linville";
@@ -32,7 +36,7 @@ public class CreateTaskTest extends BaseTest {
                 .withDescription("Это автоматический тест создания задачи")
                 .withStartDate("2025-12-30")
                 .withDateDue("2025-12-31")
-                .withAssignedTo("will")
+                .withAssignedTo("Will")
                 .withContactName(contactName)
                 .build();
 
@@ -42,7 +46,7 @@ public class CreateTaskTest extends BaseTest {
                 .createTask(testTask);
 
         Allure.step("Проверка, что задача создана");
-        Thread.sleep(3000);
+        detailPage.waitForPageLoaded();
 
         String currentUrl = driver.getCurrentUrl();
         softAssert.assertTrue(currentUrl.contains("DetailView"),

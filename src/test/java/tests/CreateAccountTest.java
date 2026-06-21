@@ -14,8 +14,7 @@ public class CreateAccountTest extends BaseTest {
     @Description("Тест создаёт новый аккаунт через форму Create Account и проверяет, что он отображается на странице деталей")
     @Severity(SeverityLevel.CRITICAL)
     @Issue("ACCOUNT-001")
-
-    public void userCanCreateNewAccount() throws InterruptedException {
+    public void userCanCreateNewAccount() {
         String uniqueAccountName = "Автотест Компания " + System.currentTimeMillis();
 
         Account testAccount = new Account.Builder()

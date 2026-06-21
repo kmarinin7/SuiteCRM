@@ -6,9 +6,12 @@ import org.openqa.selenium.Keys;
 import org.openqa.selenium.WebDriver;
 import org.openqa.selenium.WebElement;
 import org.openqa.selenium.support.ui.ExpectedConditions;
+import org.openqa.selenium.support.ui.WebDriverWait;
 import wrappers.Dropdown;
 import wrappers.Textarea;
 import dto.Task;
+
+import java.time.Duration;
 
 public class AddTaskPage extends LoadablePage {
 
@@ -37,52 +40,43 @@ public class AddTaskPage extends LoadablePage {
 
     private void scrollToElement(WebElement element) {
         ((JavascriptExecutor) driver).executeScript("arguments[0].scrollIntoView(true);", element);
-        try {
-            Thread.sleep(300);
-        } catch (InterruptedException e) {
-            e.printStackTrace();
-        }
     }
 
-    public AddTaskPage withSubject(String subject) throws InterruptedException {
+    public AddTaskPage withSubject(String subject) {
         if (subject != null && !subject.isEmpty()) {
             WebElement subjectField = driver.findElement(By.name("name"));
             scrollToElement(subjectField);
             subjectField.clear();
             subjectField.sendKeys(subject);
             System.out.println("Subject заполнен: " + subject);
-            Thread.sleep(300);
         }
         return this;
     }
 
-    public AddTaskPage withStatus(String status) throws InterruptedException {
+    public AddTaskPage withStatus(String status) {
         if (status != null && !status.isEmpty()) {
             new Dropdown(driver, "Status").select(status);
             System.out.println("Status выбран: " + status);
-            Thread.sleep(300);
         }
         return this;
     }
 
-    public AddTaskPage withPriority(String priority) throws InterruptedException {
+    public AddTaskPage withPriority(String priority) {
         if (priority != null && !priority.isEmpty()) {
             new Dropdown(driver, "Priority").select(priority);
             System.out.println("Priority выбран: " + priority);
-            Thread.sleep(300);
         }
         return this;
     }
 
-    public AddTaskPage withDescription(String description) throws InterruptedException {
+    public AddTaskPage withDescription(String description) {
         if (description != null && !description.isEmpty()) {
             new Textarea(driver, "description").write(description);
-            Thread.sleep(300);
         }
         return this;
     }
 
-    public AddTaskPage withStartDate(String startDate) throws InterruptedException {
+    public AddTaskPage withStartDate(String startDate) {
         if (startDate != null && !startDate.isEmpty()) {
             try {
                 String[] parts = startDate.split("-");
@@ -96,7 +90,6 @@ public class AddTaskPage extends LoadablePage {
                 JavascriptExecutor js = (JavascriptExecutor) driver;
                 js.executeScript("if(typeof combo_date_start !== 'undefined') { combo_date_start.update(); }");
                 System.out.println("Start Date заполнена: " + formattedDate);
-                Thread.sleep(300);
             } catch (Exception e) {
                 System.out.println("Не удалось заполнить Start Date: " + e.getMessage());
             }
@@ -104,7 +97,7 @@ public class AddTaskPage extends LoadablePage {
         return this;
     }
 
-    public AddTaskPage withDateDue(String dateDue) throws InterruptedException {
+    public AddTaskPage withDateDue(String dateDue) {
         if (dateDue != null && !dateDue.isEmpty()) {
             try {
                 String[] parts = dateDue.split("-");
@@ -118,7 +111,6 @@ public class AddTaskPage extends LoadablePage {
                 JavascriptExecutor js = (JavascriptExecutor) driver;
                 js.executeScript("if(typeof combo_date_due !== 'undefined') { combo_date_due.update(); }");
                 System.out.println("Due Date заполнена: " + formattedDate);
-                Thread.sleep(300);
             } catch (Exception e) {
                 System.out.println("Не удалось заполнить Due Date: " + e.getMessage());
             }
@@ -126,17 +118,20 @@ public class AddTaskPage extends LoadablePage {
         return this;
     }
 
-    public AddTaskPage withAssignedTo(String assignedTo) throws InterruptedException {
+    public AddTaskPage withAssignedTo(String assignedTo) {
         if (assignedTo != null && !assignedTo.isEmpty()) {
             try {
                 WebElement assignedField = driver.findElement(By.id("assigned_user_name"));
                 scrollToElement(assignedField);
                 assignedField.clear();
                 assignedField.sendKeys(assignedTo);
-                Thread.sleep(1000);
+                System.out.println("Введено имя пользователя: " + assignedTo);
+
+                wait.until(ExpectedConditions.textToBePresentInElementValue(assignedField, assignedTo));
+
                 assignedField.sendKeys(Keys.ENTER);
-                Thread.sleep(500);
                 System.out.println("Пользователь выбран: " + assignedTo);
+
             } catch (Exception e) {
                 System.out.println("Не удалось выбрать пользователя: " + e.getMessage());
             }
@@ -144,29 +139,45 @@ public class AddTaskPage extends LoadablePage {
         return this;
     }
 
-    public AddTaskPage withContactName(String contactName) throws InterruptedException {
+    public AddTaskPage withContactName(String contactName) {
         if (contactName != null && !contactName.isEmpty()) {
             try {
                 WebElement contactField = driver.findElement(By.id("contact_name"));
                 scrollToElement(contactField);
-                Thread.sleep(500);
                 contactField.clear();
                 contactField.sendKeys(contactName);
                 System.out.println("Contact Name введён: " + contactName);
-                Thread.sleep(1000);
 
-                contactField.sendKeys(Keys.ENTER);
-                System.out.println("Контакт выбран через Enter");
-                Thread.sleep(500);
+                WebDriverWait shortWait = new WebDriverWait(driver, Duration.ofSeconds(5));
+                shortWait.until(ExpectedConditions.visibilityOfElementLocated(
+                        By.xpath("//div[contains(@class, 'select2-dropdown')]")
+                ));
+
+                shortWait.until(ExpectedConditions.presenceOfElementLocated(
+                        By.xpath("//li[contains(@class, 'select2-results__option')]")
+                ));
+
+                WebElement firstResult = driver.findElement(By.xpath(
+                        "//li[contains(@class, 'select2-results__option')]"
+                ));
+                firstResult.click();
+                System.out.println("Контакт выбран: " + contactName);
 
             } catch (Exception e) {
                 System.out.println("Не удалось заполнить Contact Name: " + e.getMessage());
+                try {
+                    WebElement contactField = driver.findElement(By.id("contact_name"));
+                    contactField.sendKeys(Keys.ENTER);
+                    System.out.println("Контакт выбран через Enter");
+                } catch (Exception ex) {
+                    System.out.println("Не удалось выбрать контакт даже через Enter: " + ex.getMessage());
+                }
             }
         }
         return this;
     }
 
-    public TaskDetailPage createTask(Task task) throws InterruptedException {
+    public TaskDetailPage createTask(Task task) {
         return withSubject(task.getSubject())
                 .withStatus(task.getStatus())
                 .withPriority(task.getPriority())
@@ -184,7 +195,7 @@ public class AddTaskPage extends LoadablePage {
             scrollToElement(saveButton);
             ((JavascriptExecutor) driver).executeScript("arguments[0].click();", saveButton);
             System.out.println("Кнопка Save нажата");
-            Thread.sleep(5000);
+            wait.until(ExpectedConditions.urlContains("DetailView"));
         } catch (Exception e) {
             System.out.println("Ошибка при сохранении задачи: " + e.getMessage());
         }
